@@ -1,0 +1,10 @@
+{
+  "name": "Neeladriraopeta",
+  "origin": { "lat": 17.1729415, "lon": 82.038108 },
+  "blueprint": {
+    "center": { "lat": 17.1727505, "lon": 82.0373281 },
+    "heightMeters": 875,
+    "rotationDeg": 0
+  },
+  "festival": { "lat": 17.174958, "lon": 82.03713, "rotationDeg": 0 }
+}

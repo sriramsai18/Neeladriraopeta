@@ -1,0 +1,23 @@
+{
+  "name": "Sriram Sai Laggisetti",
+  "role": "AI Engineer and Data Scientist",
+  "degree": "B.Tech CSE",
+  "photo": "/family/sriram.jpg",
+  "links": [
+    {
+      "site": "linkedin",
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/sriram-sai-laggisetti"
+    },
+    {
+      "site": "instagram",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/sriramsai.18"
+    },
+    {
+      "site": "github",
+      "label": "GitHub",
+      "url": "https://github.com/sriramsai18"
+    }
+  ]
+}

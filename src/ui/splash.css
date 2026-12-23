@@ -1,0 +1,58 @@
+/* Opening screen. Everything is sized from the smaller of width and height, so it holds on any phone, turned either way. */
+.splash { --u: min(1vw, 1.35vh); position: absolute; inset: 0; z-index: 100; overflow: hidden; display: grid; place-items: center; background: radial-gradient(circle at 50% 44%, #ffe45c 0, #ffc62e 26%, #f9951c 58%, #ee6410 88%, #e45508 100%); color: #7a0f1c; }
+.splash > * { position: absolute; }
+.rays { inset: -40%; background: repeating-conic-gradient(from 0deg at 50% 46%, rgb(255 246 178 / 0.3) 0 7deg, transparent 7deg 15deg); mask-image: radial-gradient(circle at 50% 46%, #000 0, transparent 58%); }
+.garland { top: 0; left: 0; width: 100%; height: clamp(120px, 25vh, 250px); filter: drop-shadow(0 4px 5px rgb(120 40 0 / 0.35)); }
+.cane { bottom: -1vh; height: min(66vh, 150vw); width: auto; aspect-ratio: 260 / 640; overflow: visible; filter: drop-shadow(0 5px 8px rgb(100 30 0 / 0.3)); }
+.cane.left { left: calc(min(66vh, 150vw) * -0.1); }
+.cane.right { right: calc(min(66vh, 150vw) * -0.1); transform: scaleX(-1); }
+.pot { bottom: 1.2vh; height: min(21vh, 34vw); width: auto; aspect-ratio: 250 / 200; }
+.pot.left { left: calc(min(66vh, 150vw) * 0.19); }
+.pot.right { right: calc(min(66vh, 150vw) * 0.19); transform: scaleX(-1); }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 0.9s ease-in-out infinite alternate; }
+@keyframes flicker { to { transform: scaleY(1.18) scaleX(0.9); } }
+.floor { bottom: -3.5vh; left: 50%; width: min(42vh, 62vw); translate: -50% 0; perspective: 700px; }
+.floor canvas { display: block; width: 100%; height: auto; margin: -22% 0 -20%; transform: rotateX(66deg); }
+.skite { width: calc(var(--u) * 8 + 14px); top: 27%; animation: sway 5s ease-in-out infinite alternate; transform-origin: 50% 0; }
+.skite.left { left: 9%; rotate: 16deg; }
+.skite.right { right: 9%; rotate: -14deg; animation-delay: -2.4s; }
+@keyframes sway { from { transform: translateY(-5px) rotate(-5deg); } to { transform: translateY(6px) rotate(5deg); } }
+
+.splash .welcome { z-index: 2; top: clamp(112px, 22vh, 230px); bottom: clamp(70px, 14vh, 160px); left: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1.1 + 5px); padding: 0 16px; text-align: center; }
+.flourish { flex: none; width: min(56vw, 34vh); height: auto; }
+.splash h1 { margin: 0; display: grid; gap: calc(var(--u) * 1.1 + 5px); font-weight: 800; }
+.splash h1 span { display: block; }
+/* Each word is drawn twice: a thick maroon outline, and the gold letters laid over it.
+   Telugu vowel signs rise well above the line and conjuncts hang below it, and a gradient only fills its own box,
+   so the box is padded to hold them. Ramabhadra has one weight: asking for bold would make the browser smear it. */
+.splash h1 b { position: relative; display: inline-block; margin: -0.42em 0; padding: 0.42em 0.14em; white-space: nowrap; font-weight: inherit; color: #7a0f1c; -webkit-text-stroke: 0.13em #7a0f1c; stroke-linejoin: round; paint-order: stroke fill; text-shadow: 0 0.05em 0 #55060f, 0 0.11em 0.14em rgb(90 20 0 / 0.45); }
+.splash h1 b::before { content: attr(data-t); position: absolute; inset: 0; z-index: 1; padding: inherit; -webkit-text-stroke: 0; text-shadow: none; background: linear-gradient(#fff8cf 28%, #ffdf78 52%, #f0ae2c 74%); background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.splash .te { width: max-content; margin: 0 auto; white-space: nowrap; font-family: Ramabhadra, Mandali, 'Noto Sans Telugu', sans-serif; font-weight: 400; font-synthesis: none; font-size: calc(min(15vw, 13vh, 118px) * var(--fit, 1)); line-height: 1.34; }
+.splash .te b { display: block; width: fit-content; margin-left: auto; margin-right: auto; }
+.splash .en { font-family: 'Baloo Tammudu 2', 'Anek Telugu', sans-serif; font-weight: 800; font-synthesis: none; font-size: min(6.6vw, 6vh, 50px); line-height: 1.2; }
+
+/* Leaving: one plain fade into the village */
+.splash[data-leaving='true'] { pointer-events: none; opacity: 0; transition: opacity 1s ease-in-out; }
+
+/* Taller than wide: pots stand in front of the canes, kites fly in the gap under the garland */
+@media (max-aspect-ratio: 1/1) {
+  .pot { height: min(20vh, 29vw); }
+  .pot.left { left: 1.5vw; }
+  .pot.right { right: 1.5vw; }
+  .floor { width: 50vw; bottom: 0; }
+  .skite { top: 19%; }
+  .skite.left { left: 19%; }
+  .skite.right { right: 19%; }
+}
+/* Phones held sideways: less height, so the words come first */
+@media (max-height: 500px) {
+  .garland { height: 88px; }
+  .splash .welcome { top: 72px; bottom: 26px; gap: 8px; }
+  .flourish, .floor, .skite { display: none; }
+  .splash .te { font-size: calc(min(8vw, 21vh) * var(--fit, 1)); }
+  .splash .en { font-size: min(3.8vw, 10vh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flame, .skite { animation: none; }
+  .splash[data-leaving='true'] { transition-duration: 0.3s; }
+}

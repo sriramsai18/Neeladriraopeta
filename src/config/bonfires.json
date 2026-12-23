@@ -1,0 +1,29 @@
+{
+  "comment": "Bhogi fires at the lane junctions. at is [east, south] in metres from site.origin.",
+  "junctions": [
+    {
+      "id": "ramalayam",
+      "at": [
+        21.6,
+        42.5
+      ],
+      "scale": 0.68
+    },
+    {
+      "id": "krishnalayam",
+      "at": [
+        3.8,
+        -52.2
+      ],
+      "scale": 0.66
+    },
+    {
+      "id": "house",
+      "at": [
+        11.8,
+        -93.3
+      ],
+      "scale": 0.64
+    }
+  ]
+}
