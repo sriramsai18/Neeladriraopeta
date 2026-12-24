@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { FRIENDS_TOURS } from '../config/friends.js'
 import { ROUTES, TOUR } from '../config/tour.js'
-import { goTo, goToStop, setMode, setMuted, setPlaying, setState, toggleRoute, useStore } from '../lib/store.js'
+import { getState, goTo, goToFriend, goToStop, setMode, setMuted, setPlaying, setState, toggleRoute, useStore } from '../lib/store.js'
 import { TRACKS } from '../lib/tour.js'
 import ProfileCard from './ProfileCard.jsx'
 
@@ -25,30 +26,29 @@ function TourBar() {
   const playing = useStore((s) => s.playing)
   const track = TRACKS[route ?? 'main']
   const side = route ? null : TOUR[stop]?.route
+  const last = stop === track.stops.length - 1
+  const friends = FRIENDS_TOURS[route]
   let label = track.stops[stop]?.name
-  if (!playing && stop === 0) label = route ? `${label}: ${move.toLowerCase()} to follow the road` : `${move} to tour the village`
+  if (!playing && stop === 0) label = route ? `${label}: ${move.toLowerCase()} to go on` : `${move} to tour the village`
   return (
     <div className="tourbar">
       <p aria-live="polite">{label}</p>
       {!playing && side && <button type="button" onClick={() => toggleRoute(side)}>{ROUTES[side].offer}</button>}
-      {!playing && route && (stop === 0 || stop === track.stops.length - 1) && <button type="button" onClick={() => goToStop(ROUTES[route].back)}>Back to the village tour</button>}
+      {!playing && friends && last && <button type="button" onClick={() => goToFriend(friends.other)}>Friends tour the other way</button>}
+      {!playing && route && (stop === 0 || last) && <button type="button" onClick={() => goToStop((friends ?? ROUTES[route]).back)}>Back to the village tour</button>}
     </div>
   )
 }
 
-/** Every stop one tap away, with the two routes to the Sivalayam. */
-function Stops() {
+/** The village tour's stops, with the routes by the Sivalayam. */
+function VillageStops() {
   const stop = useStore((s) => s.tourStop)
   const route = useStore((s) => s.route)
   const view = useStore((s) => s.view.id)
   const mode = useStore((s) => s.mode)
   const on = (view === 'tour' && mode === 'tour') || view.startsWith('stop:') || view === 'overview'
   return (
-    <div className="stops" id="stops">
-      <div className="stops-head">
-        <h2>Stops</h2>
-        <button type="button" className="shut" aria-label="Close the list of stops" onClick={() => setState({ stopsOpen: false })}><Icon d="M6 6l12 12M18 6L6 18" /></button>
-      </div>
+    <>
       <ol className="line">
         {TOUR.map(({ name }, i) => (
           <li key={name}><button type="button" aria-current={on && !route && stop === i ? 'step' : undefined} onClick={() => goToStop(i)}>{name}</button></li>
@@ -63,6 +63,44 @@ function Stops() {
           ))}
         </div>
       </div>
+    </>
+  )
+}
+
+/** The Friends Houses Tour. Forward and Reverse start from the first house that way; any house can be jumped to. */
+function FriendsStops() {
+  const stop = useStore((s) => s.tourStop)
+  const route = useStore((s) => s.route)
+  const way = route in FRIENDS_TOURS ? route : 'friends'
+  return (
+    <>
+      <div className="ways" role="group" aria-label="Direction">
+        {Object.entries(FRIENDS_TOURS).map(([id, { short }]) => (
+          <button key={id} type="button" aria-pressed={route === id} onClick={() => goToFriend(id)}>{short}</button>
+        ))}
+      </div>
+      <ol className="line">
+        {TRACKS[way].stops.map(({ name }, i) => (
+          <li key={name}><button type="button" aria-current={route === way && stop === i ? 'step' : undefined} onClick={() => goToFriend(way, i)}>{name}</button></li>
+        ))}
+      </ol>
+    </>
+  )
+}
+
+/** Both tours, with every stop one tap away. */
+function Stops() {
+  const [friends, setFriends] = useState(() => getState().route in FRIENDS_TOURS)
+  return (
+    <div className="stops" id="stops">
+      <div className="stops-head">
+        <div className="tour-tabs" role="group" aria-label="Tour">
+          <button type="button" aria-pressed={!friends} onClick={() => setFriends(false)}>Village tour</button>
+          <button type="button" aria-pressed={friends} onClick={() => setFriends(true)}>Friends houses</button>
+        </div>
+        <button type="button" className="shut" aria-label="Close the list of stops" onClick={() => setState({ stopsOpen: false })}><Icon d="M6 6l12 12M18 6L6 18" /></button>
+      </div>
+      {friends ? <FriendsStops /> : <VillageStops />}
     </div>
   )
 }
