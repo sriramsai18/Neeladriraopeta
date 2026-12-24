@@ -39,10 +39,12 @@ let state = {
   selected: null,
   moving: null,
   tourStop: 0, // the stop named in the caption
-  atStop: null, // the stop the camera is standing at, or null on the way
+  atStop: null, // the stop of the village tour the camera is standing at, or null on the way
+  atPlace: null, // on any other tour, the id of the place it is standing at
   notice: null,
   mode: 'tour', // 'tour': scrolling travels. 'explore': scrolling and one finger move the map.
-  route: null, // 'house' or 'highway' while a route to the Sivalayam is chosen
+  route: null, // the tour followed instead of the village tour: a key of ROUTES or FRIENDS_TOURS
+  resume: null, // the route to pick up again after exploring
 }
 const listeners = new Set()
 
@@ -81,16 +83,25 @@ const next = (s, id) => ({ id, at: s.view.at + 1 })
 const small = () => window.innerWidth <= 760 || window.innerHeight <= 500
 
 /** Go to a stop or place. Whatever was chosen before is let go, so its card does not come along. */
-export const goTo = (id) => setState((s) => ({ selected: null, route: null, playing: false, stopsOpen: false, view: next(s, id) }))
+export const goTo = (id) => setState((s) => ({ selected: null, route: null, resume: null, playing: false, stopsOpen: false, view: next(s, id) }))
 export const goToStop = (index) => goTo(`stop:${index}`)
-export const setMode = (mode) => setState((s) => ({ mode, playing: false, route: mode === 'tour' ? s.route : null }))
+export const setMode = (mode) =>
+  setState((s) => (s.mode === mode ? {} : { mode, playing: false, selected: mode === 'tour' ? null : s.selected, route: mode === 'tour' ? s.resume : null, resume: mode === 'tour' ? null : s.route }))
 
 /** Follow a route by the Sivalayam, or leave it. Following is part of the tour, so it also ends free exploring. */
 export const toggleRoute = (route) =>
-  setState((s) => (s.route === route ? { route: null, playing: false } : { route, mode: 'tour', selected: null, moving: null, tourStop: 0, playing: false, stopsOpen: false, view: next(s, `route:${route}`) }))
+  setState((s) => (s.route === route ? { route: null, playing: false } : { route, resume: null, mode: 'tour', selected: null, moving: null, tourStop: 0, playing: false, stopsOpen: false, view: next(s, `route:${route}`) }))
+
+/** Go to a stop of the Friends Houses Tour, forward ('friends') or in reverse ('friends-back'). */
+export const goToFriend = (route, index = 0) =>
+  setState((s) => ({
+    route, resume: null, mode: 'tour', selected: null, moving: null, tourStop: index, playing: false, stopsOpen: false,
+    drawerOpen: s.drawerOpen && !small(), view: next(s, `at:${route}:${index}`),
+  }))
 
 /** Run the tour like a film. Any scroll, drag or tap takes over again. */
-export const setPlaying = (playing) => setState(playing ? { playing: true, mode: 'tour', selected: null, moving: null, stopsOpen: false, drawerOpen: false } : { playing: false })
+export const setPlaying = (playing) =>
+  setState((s) => (playing ? { playing: true, mode: 'tour', route: s.mode === 'tour' ? s.route : s.resume, resume: null, selected: null, moving: null, stopsOpen: false, drawerOpen: false } : { playing: false }))
 
 export function setMuted(muted) {
   setState({ muted })
@@ -105,12 +116,15 @@ export function setMuted(muted) {
 export const toggleMoving = (id) =>
   setState((s) => (s.moving === id ? { moving: null } : { moving: id, route: null, playing: false, view: next(s, `above:${id}`), drawerOpen: s.drawerOpen && !small() }))
 
-/** The house greets visitors with its ID card, so it does not throw the panel open as well. */
+// My house and my friends' houses greet visitors with a card, so choosing one does not throw the panel open as well.
+const CARDS = new Set(landmarkConfig.landmarks.filter((l) => l.profile || l.friend).map((l) => l.id))
+export const hasCard = (id) => CARDS.has(id)
+
 export const selectLandmark = (id, fly = false) =>
   setState((s) => ({
     selected: id, moving: null, playing: false, stopsOpen: false,
     route: fly && id !== 'shivalayam' ? null : s.route,
-    drawerOpen: id === 'my-house' ? s.drawerOpen && !small() : id ? true : s.drawerOpen,
+    drawerOpen: hasCard(id) ? s.drawerOpen && !small() : id ? true : s.drawerOpen,
     view: fly && id ? next(s, `landmark:${id}`) : s.view,
   }))
 
