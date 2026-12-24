@@ -84,8 +84,8 @@ button { cursor: pointer; }
 .me-toggle img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 .me-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; width: max-content; max-width: 340px; padding: 10px; border-radius: 8px; background: var(--rice); box-shadow: 0 3px 16px rgb(20 26 66 / 0.28); }
 .me-card > img { display: block; width: auto; height: auto; max-width: 110px; max-height: 130px; border-radius: 4px; }
-.me-card h2 { margin: 0; font-family: Copperplate, Papyrus, fantasy; font-size: 1.08rem; font-weight: 700; line-height: 1.15; }
-.me-card p { margin: 3px 0 0; font-size: 0.88rem; line-height: 1.25; }
+.me-card h2 { margin: 0; font-family: Papyrus, fantasy; font-size: 1.08rem; font-weight: 700; line-height: 1.15; }
+.me-card p { margin: 3px 0 0; font-family: 'Open Sans', system-ui, sans-serif; font-size: 0.88rem; line-height: 1.25; }
 .me-card ul { display: flex; gap: 4px; list-style: none; margin: 5px 0 0 -7px; padding: 0; }
 .me-card a { display: grid; place-content: center; width: 40px; height: 38px; border-radius: 5px; color: var(--ink); }
 .me-card a:hover { background: var(--turmeric); }
