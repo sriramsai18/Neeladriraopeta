@@ -2,6 +2,7 @@ import { Component, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import Scene from './scene/Scene.jsx'
 import Drawer from './ui/Drawer.jsx'
+import FriendCard from './ui/FriendCard.jsx'
 import Hud from './ui/Hud.jsx'
 import IdCard from './ui/IdCard.jsx'
 import Splash from './ui/Splash.jsx'
@@ -54,6 +55,7 @@ export default function App() {
         </header>
         {supported && <Hud />}
         <IdCard />
+        <FriendCard />
         {moving && (
           <p className="moving" role="status">
             {phone ? 'Tap' : 'Click'} the ground where {moving.name} stands.
