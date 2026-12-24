@@ -1,5 +1,6 @@
 import { ROUTES, SIVALAYAM, TOUR } from '../config/tour.js'
 import landmarkConfig from '../config/landmarks.json'
+import { friendsStops } from './friendsTour.js'
 import { landmarkPosition, pathSampler } from './geo.js'
 import { laneRoute, soften } from './lanes.js'
 
@@ -120,12 +121,15 @@ export const TRACKS = {
   house: makeRoute(ROUTES.house, ROUTES.celebrations),
   highway: makeRoute(ROUTES.highway, ROUTES.celebrations),
   celebrations: makeRoute(ROUTES.celebrations),
+  friends: makeTrack(friendsStops(false)),
+  'friends-back': makeTrack(friendsStops(true)),
 }
 export const trackFor = (state) => TRACKS[state.route ?? 'main']
 
-/** Where the main tour picks up after jumping to a view another way. */
+/** Where a tour picks up after jumping to a view another way. 'at:friends:2' is the third stop of the tour 'friends'. */
 export function tourPlace(viewId) {
-  const [kind, name] = viewId.split(':')
+  const [kind, name, index] = viewId.split(':')
+  if (kind === 'at') return TRACKS[name].stopAt(+index)
   if (kind === 'stop') return TRACKS.main.stopAt(+name)
   const i = viewId === 'overview' ? 0 : TOUR.findIndex((t) => kind === 'landmark' && t.landmark === name)
   return i < 0 ? null : TRACKS.main.stopAt(i)
