@@ -1,0 +1,42 @@
+/* Friends Houses Tour: the card at each house, and the tour's part of the Stops panel.
+   Inside, the cards are set like my own card at the bottom left (.me-card in styles.css): same photo size, fonts and icons. */
+.friend-card { position: absolute; z-index: 11; top: calc(16px + env(safe-area-inset-top)); right: calc(198px + env(safe-area-inset-right)); width: max-content; min-width: 250px; max-width: 340px; border-radius: 8px; overflow: hidden; background: var(--rice); color: var(--ink); box-shadow: 0 6px 24px rgb(20 26 66 / 0.35); animation: card-in 0.25s ease-out; }
+@keyframes card-in { from { opacity: 0; transform: translateY(-8px); } }
+.friend-card .house { margin: 0; padding: 10px 46px 10px 12px; background: var(--trim); color: #fff; font-size: 1.05rem; font-weight: 700; line-height: 1.15; }
+.friend-card .close { position: absolute; top: 0; right: 0; display: grid; place-content: center; width: 42px; height: 42px; padding: 0; border: 0; background: none; color: #fff; }
+.friend-card .close svg { width: 16px; height: 16px; }
+.friend-card .body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px; }
+.friend-card img { display: block; width: auto; height: auto; max-width: 110px; max-height: 130px; border-radius: 4px; }
+.friend-card .initials { display: grid; place-content: center; width: 110px; height: 110px; border-radius: 4px; background: var(--wash); color: var(--trim); font-size: 2.6rem; font-weight: 700; }
+.friend-card h2 { margin: 0; font-family: 'Amatic SC', cursive; font-size: 1.45rem; font-weight: 700; line-height: 1.05; letter-spacing: 0.03em; }
+.friend-card .body p { margin: 3px 0 0; font-family: 'Open Sans', system-ui, sans-serif; font-size: 0.88rem; line-height: 1.25; }
+.friend-card .body .tag { width: fit-content; margin-top: 5px; padding: 2px 10px 3px; border-radius: 4px; background: var(--trim); color: #fff; font-weight: 600; }
+.friend-card ul { display: flex; gap: 4px; list-style: none; margin: 5px 0 0 -7px; padding: 0; }
+.friend-card a { display: grid; place-content: center; width: 40px; height: 38px; border-radius: 5px; color: var(--ink); }
+.friend-card a:hover { background: var(--turmeric); }
+.friend-card a svg { width: 23px; height: 23px; }
+
+.tour-tabs { display: flex; flex: 1; margin-right: 6px; border-radius: 7px; background: var(--wash); }
+.tour-tabs button { flex: 1; min-height: 40px; padding: 0 8px; border: 0; border-radius: 7px; background: none; font-size: 0.95rem; font-weight: 600; }
+.tour-tabs button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 6px; }
+.ways button { min-height: 44px; padding: 4px 8px; border: 1.5px solid #b8361c; border-radius: 6px; background: #fff; font-weight: 600; line-height: 1.15; }
+.ways button[aria-pressed='true'] { background: #b8361c; color: #fff; }
+
+@media (min-width: 761px) { .app[data-drawer='true'] .friend-card { right: 534px; } }
+@media (max-width: 760px) {
+  .friend-card { top: calc(86px + env(safe-area-inset-top)); left: 10px; right: 62px; width: auto; max-width: none; }
+  .friend-card .house { padding: 8px 44px 8px 12px; }
+  .friend-card .close { width: 40px; height: 36px; }
+  .app[data-drawer='true'] .friend-card { visibility: hidden; }
+}
+@media (max-height: 500px) {
+  .friend-card { top: 56px; left: auto; right: calc(68px + env(safe-area-inset-right)); width: max-content; max-width: 320px; }
+  .friend-card .house { padding: 6px 44px 6px 12px; }
+  .friend-card .close { width: 40px; height: 34px; }
+  .friend-card img { max-width: 92px; max-height: 104px; }
+}
+@media (prefers-reduced-motion: reduce) { .friend-card { animation: none; } }
+
+/* The closed places panel waits just outside the right edge. clip, unlike hidden, means nothing can ever scroll the page over to it. */
+div.app { overflow: clip; }
