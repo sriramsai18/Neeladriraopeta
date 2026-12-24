@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import { CLEARINGS, TREES } from '../config/friends.js'
 import village from '../data/village.json'
 import { distanceToPolyline, extend, FESTIVAL, landmarkPosition } from '../lib/geo.js'
 import { ball, cylinder, merge, triangles } from '../lib/parts.js'
@@ -35,7 +36,7 @@ export default function Trees() {
   const g = useMemo(() => [palmGeometry(), broadleafGeometry(), scrubGeometry()], [])
   const items = useMemo(() => {
     const clear = landmarks.filter((l) => l.footprint).map((l) => [...landmarkPosition(l), l.footprint])
-    clear.push([...FESTIVAL, 42])
+    clear.push([...FESTIVAL, 42], ...CLEARINGS)
     const r = seeded(8)
     const shade = ['#ffffff', '#f3f6dc', '#e2efd2', '#fff3d6', '#d8e6cc']
     const out = [[], [], []]
@@ -43,12 +44,14 @@ export default function Trees() {
       const item = { p: [x, 0, z], yaw: r.range(0, 6.28), s: [s, s * r.range(0.85, 1.2), s], color: r.pick(shade) }
       if (clear.every(([a, b, radius]) => Math.hypot(a - x, b - z) > radius)) out[kind].push(item)
     }
+    for (const [x, z, kind, s] of TREES) out[kind].push({ p: [x, 0, z], yaw: r.range(0, 6.28), s: [s, s, s], color: r.pick(shade) })
     // Beyond the edge of the map: a loose scatter, so the land does not end in bare ground.
     const lines = [[village.highway.points, 24], ...village.canals.map((c) => [c.points, c.width / 2 + 12])].map(([points, gap]) => [extend(points, 1100), gap])
     for (let i = 0; i < (shadows ? 1500 : 700); i++) {
       const [a, d] = [r.range(0, 6.2832), 380 + 1500 * r.next() ** 0.75]
       const [x, z] = [-83 + Math.cos(a) * d * 1.35, 21 + Math.sin(a) * d]
       if (Math.abs(x + 83) < 650 && Math.abs(z - 21) < 452) continue
+      if (CLEARINGS.some(([a, b, radius]) => Math.hypot(a - x, b - z) < radius)) continue
       if (lines.some(([points, gap]) => distanceToPolyline(x, z, points) < gap)) continue
       const s = r.range(1, 1.9)
       out[r.next() < 0.3 ? 0 : 2].push({ p: [x, 0, z], yaw: r.range(0, 6.28), s: [s * 1.2, s * r.range(1, 1.7), s * 1.2], color: r.pick(shade) })
