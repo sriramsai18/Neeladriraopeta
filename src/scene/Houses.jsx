@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import { NEIGHBOURS } from '../config/friends.js'
 import village from '../data/village.json'
 import { LIGHTING } from '../config/lighting.js'
 import { distanceToPolyline, landmarkPosition } from '../lib/geo.js'
@@ -36,8 +37,10 @@ export function useHouses() {
     const clearings = landmarks.filter((l) => l.footprint).map((l) => [...landmarkPosition(l), l.footprint])
     const family = landmarks.filter((l) => l.profile).map(landmarkPosition)
     const r = seeded(21)
-    const centres = village.houses.map((h) => [h[0], h[1]])
-    return village.houses
+    const traced = village.houses.length
+    const all = [...village.houses, ...NEIGHBOURS]
+    const centres = all.map((h) => [h[0], h[1]])
+    return all
       .map(([x, z, w, d, yaw, roof, storeys, tone], i) => {
         const wall = r.pick(PAINT)
         const height = r.range(2.9, 3.4)
@@ -48,9 +51,9 @@ export function useHouses() {
         centres.forEach(([a, b], j) => { if (j !== i) gap = Math.min(gap, Math.hypot(a - x, b - z)) })
         // Close neighbours stay single-storey, so the family house stands out on its street.
         const low = family.some(([a, b]) => Math.hypot(a - x, b - z) < 30)
-        return { x, z, w, d, yaw, roof, storeys: low ? 1 : storeys, wall, height, roofColor, walled: gap > 11.8 && luck < 0.75, luck }
+        return { x, z, w, d, yaw, roof, storeys: low ? 1 : storeys, wall, height, roofColor, walled: gap > 11.8 && luck < 0.75, luck, placed: i >= traced }
       })
-      .filter((h) => clearings.every(([x, z, radius]) => Math.hypot(h.x - x, h.z - z) > radius))
+      .filter((h) => h.placed || clearings.every(([x, z, radius]) => Math.hypot(h.x - x, h.z - z) > radius))
   }, [landmarks])
 }
 
