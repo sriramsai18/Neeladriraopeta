@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { FRIENDS_TOURS } from '../config/friends.js'
 import { ROUTES, TOUR } from '../config/tour.js'
-import { getState, goTo, goToFriend, goToStop, setMode, setMuted, setPlaying, setState, toggleRoute, useStore } from '../lib/store.js'
+import { friendsOver, getState, goTo, goToFriend, goToStop, setMode, setMuted, setPlaying, setState, toggleRoute, useStore } from '../lib/store.js'
 import { TRACKS } from '../lib/tour.js'
 import ProfileCard from './ProfileCard.jsx'
 
@@ -16,6 +15,12 @@ const ICONS = {
   pause: <Icon fill d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" />,
   stops: <Icon d="M6 6h.01M6 12h.01M6 18h.01M10.5 6H20M10.5 12H20M10.5 18H20" />,
   sound: <Icon d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />,
+  friends: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><circle cx="8.6" cy="7.6" r="3.4" /><path d="M2.2 19.6c0-3.9 2.8-6.3 6.4-6.3 1 0 2 .2 2.8.6M15 4.5a3.3 3.3 0 0 1 0 6.2" /></g>
+      <path fill="currentColor" d="M14 13.4v7.7a.8.8 0 0 0 1.2.7l6.3-3.9a.8.8 0 0 0 0-1.3l-6.3-3.9a.8.8 0 0 0-1.2.7z" />
+    </svg>
+  ),
   muted: <Icon d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5" />,
 }
 
@@ -27,15 +32,13 @@ function TourBar() {
   const track = TRACKS[route ?? 'main']
   const side = route ? null : TOUR[stop]?.route
   const last = stop === track.stops.length - 1
-  const friends = FRIENDS_TOURS[route]
   let label = track.stops[stop]?.name
   if (!playing && stop === 0) label = route ? `${label}: ${move.toLowerCase()} to go on` : `${move} to tour the village`
   return (
     <div className="tourbar">
       <p aria-live="polite">{label}</p>
       {!playing && side && <button type="button" onClick={() => toggleRoute(side)}>{ROUTES[side].offer}</button>}
-      {!playing && friends && last && <button type="button" onClick={() => goToFriend(friends.other)}>Friends tour the other way</button>}
-      {!playing && route && (stop === 0 || last) && <button type="button" onClick={() => goToStop((friends ?? ROUTES[route]).back)}>Back to the village tour</button>}
+      {!playing && route && (stop === 0 || last) && <button type="button" onClick={() => goToStop(ROUTES[route]?.back ?? 0)}>Back to the village tour</button>}
     </div>
   )
 }
@@ -67,30 +70,22 @@ function VillageStops() {
   )
 }
 
-/** The Friends Houses Tour. Forward and Reverse start from the first house that way; any house can be jumped to. */
+/** The Friends Houses Tour, from Srinivas's house to Naga Sai's. */
 function FriendsStops() {
   const stop = useStore((s) => s.tourStop)
-  const route = useStore((s) => s.route)
-  const way = route in FRIENDS_TOURS ? route : 'friends'
+  const on = useStore((s) => s.route === 'friends')
   return (
-    <>
-      <div className="ways" role="group" aria-label="Direction">
-        {Object.entries(FRIENDS_TOURS).map(([id, { short }]) => (
-          <button key={id} type="button" aria-pressed={route === id} onClick={() => goToFriend(id)}>{short}</button>
-        ))}
-      </div>
-      <ol className="line">
-        {TRACKS[way].stops.map(({ name }, i) => (
-          <li key={name}><button type="button" aria-current={route === way && stop === i ? 'step' : undefined} onClick={() => goToFriend(way, i)}>{name}</button></li>
-        ))}
-      </ol>
-    </>
+    <ol className="line">
+      {TRACKS.friends.stops.map(({ name }, i) => (
+        <li key={name}><button type="button" aria-current={on && stop === i ? 'step' : undefined} onClick={() => goToFriend(i)}>{name}</button></li>
+      ))}
+    </ol>
   )
 }
 
 /** Both tours, with every stop one tap away. */
 function Stops() {
-  const [friends, setFriends] = useState(() => getState().route in FRIENDS_TOURS)
+  const [friends, setFriends] = useState(() => getState().route === 'friends')
   return (
     <div className="stops" id="stops">
       <div className="stops-head">
@@ -122,6 +117,8 @@ export default function Hud() {
   const muted = useStore((s) => s.muted)
   const moving = useStore((s) => s.moving)
   if (moving) return null
+  const midway = useStore((s) => s.route === 'friends' && !friendsOver(s))
+  const play = playing ? 'Pause' : midway ? 'Continue' : 'Play tour'
   return (
     <div className="hud" data-playing={playing}>
       <ProfileCard />
@@ -129,9 +126,10 @@ export default function Hud() {
         {open && <Stops />}
         {mode === 'tour' ? <TourBar /> : <ExploreHint />}
         <div className="dock">
-          <button type="button" className="play" onClick={() => setPlaying(!playing)}>
-            {playing ? ICONS.pause : ICONS.play}<span>{playing ? 'Pause' : 'Play tour'}</span>
+          <button type="button" className="play" aria-label={play} onClick={() => setPlaying(!playing)}>
+            {playing ? ICONS.pause : ICONS.play}<span>{play}</span>
           </button>
+          <button type="button" className="friends-play" aria-label="Play the friends tour, starting at Srinivas's house" onClick={() => goToFriend(0, true)}>{ICONS.friends}<span>Friends tour</span></button>
           <button type="button" className="open-stops" aria-expanded={open} aria-controls="stops" onClick={() => setState({ stopsOpen: !open })}>{ICONS.stops}<span>Stops</span></button>
           <div className="mode" role="group" aria-label="Tour mode">
             <button type="button" aria-pressed={mode === 'tour'} onClick={() => setMode('tour')}><i>Scroll</i> tour</button>

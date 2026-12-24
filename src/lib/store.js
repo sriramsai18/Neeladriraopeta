@@ -1,3 +1,4 @@
+import { FRIENDS } from '../config/friends.js'
 import { useSyncExternalStore } from 'react'
 import landmarkConfig from '../config/landmarks.json'
 import { LIGHTING } from '../config/lighting.js'
@@ -43,7 +44,7 @@ let state = {
   atPlace: null, // on any other tour, the id of the place it is standing at
   notice: null,
   mode: 'tour', // 'tour': scrolling travels. 'explore': scrolling and one finger move the map.
-  route: null, // the tour followed instead of the village tour: a key of ROUTES or FRIENDS_TOURS
+  route: null, // the tour followed instead of the village tour: a key of ROUTES, or 'friends'
   resume: null, // the route to pick up again after exploring
 }
 const listeners = new Set()
@@ -92,16 +93,23 @@ export const setMode = (mode) =>
 export const toggleRoute = (route) =>
   setState((s) => (s.route === route ? { route: null, playing: false } : { route, resume: null, mode: 'tour', selected: null, moving: null, tourStop: 0, playing: false, stopsOpen: false, view: next(s, `route:${route}`) }))
 
-/** Go to a stop of the Friends Houses Tour, forward ('friends') or in reverse ('friends-back'). */
-export const goToFriend = (route, index = 0) =>
+/** Go to a stop of the Friends Houses Tour, and run the tour on from there if playing is true. */
+export const goToFriend = (index = 0, playing = false) =>
   setState((s) => ({
-    route, resume: null, mode: 'tour', selected: null, moving: null, tourStop: index, playing: false, stopsOpen: false,
-    drawerOpen: s.drawerOpen && !small(), view: next(s, `at:${route}:${index}`),
+    route: 'friends', resume: null, mode: 'tour', selected: null, moving: null, tourStop: index, playing, stopsOpen: false,
+    drawerOpen: s.drawerOpen && !playing && !small(), view: next(s, `at:friends:${index}`),
   }))
 
-/** Run the tour like a film. Any scroll, drag or tap takes over again. */
+/** Standing at the last house of the friends tour, where nothing is left of it to play. */
+export const friendsOver = (s) => s.route === 'friends' && s.atPlace === FRIENDS.at(-1).landmark
+
+/** Run the tour like a film. Any scroll, drag or tap takes over again. After the friends tour, the village tour plays from its start. */
 export const setPlaying = (playing) =>
-  setState((s) => (playing ? { playing: true, mode: 'tour', route: s.mode === 'tour' ? s.route : s.resume, resume: null, selected: null, moving: null, stopsOpen: false, drawerOpen: false } : { playing: false }))
+  setState((s) => (playing ? {
+    ...(friendsOver(s) && { tourStop: 0, view: next(s, 'stop:0') }),
+    playing: true, mode: 'tour', route: friendsOver(s) ? null : s.mode === 'tour' ? s.route : s.resume,
+    resume: null, selected: null, moving: null, stopsOpen: false, drawerOpen: false,
+  } : { playing: false }))
 
 export function setMuted(muted) {
   setState({ muted })

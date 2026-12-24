@@ -53,8 +53,10 @@ function Inspector({ landmark }) {
   )
 }
 
+/** The village's own places. My friends' houses are not listed: they have their own tour and cards. */
 export default function LandmarkPanel() {
-  const landmarks = useStore((s) => s.landmarks)
+  const all = useStore((s) => s.landmarks)
+  const landmarks = all.filter((l) => !l.friend)
   const selected = useStore((s) => s.selected)
   const current = landmarks.find((l) => l.id === selected)
   if (current) return <Inspector key={current.id} landmark={current} />

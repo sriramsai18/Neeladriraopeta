@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { FaGithub, FaInstagram, FaLinkedin } from 'react-icons/fa6'
-import { FRIENDS_TOURS } from '../config/friends.js'
 import me from '../config/profile.json'
 import { getState, useStore } from '../lib/store.js'
 import './friends.css'
@@ -22,7 +21,7 @@ function Photo({ src, name }) {
  */
 export default function FriendCard() {
   const id = useStore((s) => (s.entered && !s.moving ? (s.selected ?? s.atPlace) : null))
-  const touring = useStore((s) => s.route in FRIENDS_TOURS)
+  const touring = useStore((s) => s.route === 'friends')
   const place = useStore((s) => s.landmarks.find((l) => l.id === id))
   const [closed, setClosed] = useState(null)
   useEffect(() => setClosed(null), [id]) // it greets the visitor again next time

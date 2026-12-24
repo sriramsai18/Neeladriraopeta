@@ -39,6 +39,8 @@ function curve(keys, values) {
 function makeTrack(stops) {
   const keys = []
   const stopAt = []
+  /** The camera pauses at every stop but the last, and at the first only if it says so. */
+  const pauses = (i) => i < stops.length - 1 && (i > 0 || Boolean(stops[0].stay))
   let s = 0
   stops.forEach((stop, i) => {
     if (i) {
@@ -53,7 +55,7 @@ function makeTrack(stops) {
     }
     stopAt.push(s)
     keys.push({ s, ...stop })
-    if (i && i < stops.length - 1) {
+    if (pauses(i)) {
       s += DWELL
       keys.push({ s, target: stop.target, position: stop.position, room: stop.room, aside: stop.aside })
     }
@@ -65,10 +67,10 @@ function makeTrack(stops) {
     stops,
     length: s,
     stopAt: (i) => stopAt[i],
-    lingers: (at) => stopAt.some((v, i) => i > 0 && at > v && at < v + DWELL),
+    lingers: (at) => stopAt.some((v, i) => pauses(i) && at >= v && at < v + DWELL),
     /** The far edge of the pause at a stop in the direction of travel, so a scroll answers at once instead of using up the pause. */
     leaving: (at, way) => {
-      const v = stopAt.find((x, i) => i > 0 && x < s && at >= x - 1 && at <= x + DWELL + 1)
+      const v = stopAt.find((x, i) => pauses(i) && at >= x - 1 && at <= x + DWELL + 1)
       return v === undefined ? at : way > 0 ? v + DWELL : v
     },
     /** The stop to name in the caption: the last one reached, or the next once it is close. */
@@ -76,7 +78,7 @@ function makeTrack(stops) {
     /** The stop the camera is standing at, or null as soon as it is on its way. */
     standingAt: (at) => {
       const i = stopAt.findIndex((v) => at > v - 14 && at < v + DWELL + 10)
-      return i < 0 || (i === 0 && at > 10) ? null : i
+      return i < 0 || (i === 0 && !pauses(0) && at > 10) ? null : i
     },
     /** Camera pose at a point on the track, written into two vectors. Returns how far a tall screen may step back there. */
     pose(at, position, target, upright) {
@@ -121,8 +123,7 @@ export const TRACKS = {
   house: makeRoute(ROUTES.house, ROUTES.celebrations),
   highway: makeRoute(ROUTES.highway, ROUTES.celebrations),
   celebrations: makeRoute(ROUTES.celebrations),
-  friends: makeTrack(friendsStops(false)),
-  'friends-back': makeTrack(friendsStops(true)),
+  friends: makeTrack(friendsStops),
 }
 export const trackFor = (state) => TRACKS[state.route ?? 'main']
 

@@ -19,23 +19,40 @@
 .tour-tabs { display: flex; flex: 1; margin-right: 6px; border-radius: 7px; background: var(--wash); }
 .tour-tabs button { flex: 1; min-height: 40px; padding: 0 8px; border: 0; border-radius: 7px; background: none; font-size: 0.95rem; font-weight: 600; }
 .tour-tabs button[aria-pressed='true'] { background: var(--ink); color: #fff; }
-.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 10px 0 6px; }
-.ways button { min-height: 44px; padding: 4px 8px; border: 1.5px solid #b8361c; border-radius: 6px; background: #fff; font-weight: 600; line-height: 1.15; }
-.ways button[aria-pressed='true'] { background: #b8361c; color: #fff; }
+
+/* The friends tour's own play button, beside Play tour. Upright phones have no room for it there, so it sits just above. */
+.dock .friends-play { background: #b8361c; color: #fff; }
+.dock .friends-play:hover { background: #9c2b14; }
+.dock .friends-play svg { width: 23px; height: 23px; }
+.hud[data-playing='true'] .friends-play { display: none; }
 
 @media (min-width: 761px) { .app[data-drawer='true'] .friend-card { right: 534px; } }
+@media (min-width: 1181px) { div.hud { grid-template-columns: 1fr auto 1fr; } }
+@media (min-width: 761px) and (max-width: 1400px) {
+  .app .dock i { display: none; }
+  .app .dock .mode button { text-transform: capitalize; }
+  .app[data-drawer='true'] .friends-play span { display: none; }
+}
+@media (min-width: 761px) and (max-width: 1180px) { .app[data-drawer='true'] .dock .mode { display: none; } }
 @media (max-width: 760px) {
   .friend-card { top: calc(86px + env(safe-area-inset-top)); left: 10px; right: 62px; width: auto; max-width: none; }
   .friend-card .house { padding: 8px 44px 8px 12px; }
   .friend-card .close { width: 40px; height: 36px; }
   .app[data-drawer='true'] .friend-card { visibility: hidden; }
+  .hud .dock .friends-play { position: absolute; left: 0; bottom: 62px; min-height: 44px; padding: 0 14px 0 11px; border-radius: 10px; box-shadow: 0 3px 16px rgb(20 26 66 / 0.28); }
+  .hud .tourbar, .hud .hint-toast { bottom: 114px; }
 }
 @media (max-height: 500px) {
   .friend-card { top: 56px; left: auto; right: calc(68px + env(safe-area-inset-right)); width: max-content; max-width: 320px; }
   .friend-card .house { padding: 6px 44px 6px 12px; }
   .friend-card .close { width: 40px; height: 34px; }
   .friend-card img { max-width: 92px; max-height: 104px; }
+  .hud .dock .friends-play { position: static; min-height: 42px; padding: 0 11px; border-radius: 6px; box-shadow: none; }
+  .app[data-drawer='true'] .dock .play span { display: none; }
 }
+@media (max-height: 500px) and (max-width: 660px) { .dock .friends-play span { display: none; } }
+@media (max-width: 760px), (max-height: 500px) { .app:has(.stops) .friend-card { visibility: hidden; } }
+@media (max-width: 345px) { .hud .dock { gap: 3px; } .hud .dock button { padding: 0 6px; } }
 @media (prefers-reduced-motion: reduce) { .friend-card { animation: none; } }
 
 /* The closed places panel waits just outside the right edge. clip, unlike hidden, means nothing can ever scroll the page over to it. */

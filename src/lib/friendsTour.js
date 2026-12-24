@@ -1,6 +1,6 @@
 import { FRIENDS } from '../config/friends.js'
 
-// Turns the friends' stops into camera points, in either direction. The camera always looks the way it is flying.
+// Turns the friends' stops into camera points. The camera always looks the way it is flying.
 const look = ({ position: p, target: t }) => {
   const [x, y, z] = [t[0] - p[0], t[1] - p[1], t[2] - p[2]]
   return { heading: Math.atan2(x, z), tilt: Math.atan2(y, Math.hypot(x, z)), distance: Math.hypot(x, y, z) }
@@ -34,11 +34,4 @@ function flight(from, to, path) {
 }
 
 /** The stops of the tour with the way in to each, ready for makeTrack in tour.js. */
-export function friendsStops(reverse) {
-  const stops = reverse ? [...FRIENDS].reverse() : FRIENDS
-  return stops.map((stop, i) => {
-    if (!i) return stop
-    const path = reverse ? [...stops[i - 1].path].reverse() : stop.path
-    return { ...stop, via: flight(stops[i - 1], stop, path), longest: 2300 }
-  })
-}
+export const friendsStops = FRIENDS.map((stop, i) => (i ? { ...stop, via: flight(FRIENDS[i - 1], stop, stop.path), longest: 2300 } : stop))

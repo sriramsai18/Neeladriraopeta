@@ -2,22 +2,18 @@ import { TOUR } from './tour.js'
 
 // The Friends Houses Tour. Names, bios and photos are in landmarks.json, under "friend".
 // position and target are the view at each stop, [x, y, z] in metres: x east, y up, z south.
-// path lists the points the camera flies through on its way in from the stop before. The reverse tour flies them backwards.
+// path lists the points the camera flies through on its way in from the stop before.
+// stay gives the first stop a pause like the others, so its card can be read when the tour starts by itself.
 const home = TOUR.find((stop) => stop.landmark === 'my-house')
 
 export const FRIENDS = [
-  { name: 'SRINIVAS HOUSE', landmark: 'srinivas-house', room: 1.7, position: [633, 14, 59], target: [605, 2.5, 73] },
+  { name: 'SRINIVAS HOUSE', landmark: 'srinivas-house', stay: true, room: 1.7, position: [633, 14, 59], target: [605, 2.5, 73] },
   { name: 'SRINU HOUSE', landmark: 'srinu-house', room: 1.6, position: [627, 12.5, 104], target: [603.5, 2.5, 84], path: [[640, 16, 82]] },
   { ...home, name: 'KV MALLESWARA RAO HOUSE (MY HOUSE)', route: undefined, via: undefined, path: [[590, 40, 118], [500, 88, 120], [370, 118, 95], [220, 112, 50], [100, 80, 0], [36, 42, -36]] },
   { name: 'SAI GANESH HOUSE', landmark: 'sai-ganesh-house', room: 1.6, position: [6, 15, 104], target: [27, 3.5, 79], path: [[7, 21, -42], [9, 16, 0], [10, 14, 45], [7, 14.5, 84]] },
   { name: 'SURYA HOUSE', landmark: 'surya-house', room: 1.6, position: [-130, 14, 126], target: [-153, 3.5, 107], path: [[-4, 20, 114], [-50, 21, 120], [-100, 19, 124]] },
   { name: 'NAGA SAI (NAKKA SAI) HOUSE', landmark: 'nakka-sai-house', room: 1.6, position: [-88, 16, 230], target: [-112, 2.5, 252.5], path: [[-120, 21, 152], [-104, 21, 190]] },
 ]
-
-export const FRIENDS_TOURS = {
-  friends: { name: 'Friends houses', short: 'Forward', back: 0, other: 'friends-back' },
-  'friends-back': { name: 'Friends houses in reverse', short: 'Reverse', back: 0, other: 'friends' },
-}
 
 // What stands around the friends' houses, read from the same two maps.
 // Houses: x, z, width, depth, rotation, roof (0 concrete, 1 tile, 2 sheet), storeys, roof colour.

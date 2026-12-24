@@ -2,6 +2,7 @@ import Ambience from './Ambience.jsx'
 import Blueprint from './Blueprint.jsx'
 import CameraRig from './CameraRig.jsx'
 import FestivalGround from './festival/FestivalGround.jsx'
+import FriendsHouses from './FriendsHouses.jsx'
 import Ground from './Ground.jsx'
 import Highway from './Highway.jsx'
 import Houses from './Houses.jsx'
@@ -24,6 +25,7 @@ export default function Scene() {
       <Blueprint />
       <OpenPlot />
       <Houses />
+      <FriendsHouses />
       <Trees />
       <StreetLamps />
       <Landmarks />
