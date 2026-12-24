@@ -6,15 +6,16 @@ import { TOUR } from '../config/tour.js'
 import { PLAN_VIEW, VIEWS } from '../config/views.js'
 import { landmarkPosition } from '../lib/geo.js'
 import { hud } from '../lib/hud.js'
-import { getState, setState, useStore } from '../lib/store.js'
+import { getState, hasCard, setState, useStore } from '../lib/store.js'
 import { ROOM, TRACKS, tourPlace, trackFor } from '../lib/tour.js'
 
 function resolve(id) {
   if (id === 'plan') return PLAN_VIEW
   if (VIEWS[id]) return VIEWS[id]
-  const [kind, name] = id.split(':')
+  const [kind, name, index] = id.split(':')
   if (kind === 'stop') return TOUR[+name]
   if (kind === 'route') return TRACKS[name].stops[0]
+  if (kind === 'at') return TRACKS[name].stops[+index]
   const l = getState().landmarks.find((x) => x.id === name)
   if (!l) return null
   const [x, z] = landmarkPosition(l)
@@ -82,7 +83,7 @@ export default function CameraRig() {
   const controls = useRef()
   const owner = useRef('rig') // 'rig' or 'visitor'
   const flight = useRef(null)
-  const tour = useRef({ goal: 0, now: 0, speed: 0, on: false, blend: 1, from: null })
+  const tour = useRef({ goal: 0, now: 0, speed: 0, on: false, blend: 1, from: null, key: 'main', kept: {} })
   const zoom = useRef(1)
   const beat = useRef(1 / 60)
   const film = useRef(false) // the tour was playing in the last frame
@@ -96,6 +97,16 @@ export default function CameraRig() {
   const size0 = useRef(size)
   size0.current = size
 
+  /** Each tour keeps its own place, so changing from one to another never lands at a stray point of the new one. */
+  const sync = () => {
+    const t = tour.current
+    const key = getState().route ?? 'main'
+    if (key === t.key) return
+    t.kept[t.key] = t.now
+    Object.assign(t, { key, now: t.kept[key] ?? 0, speed: 0, on: false, blend: 1 })
+    t.goal = t.now
+    film.current = false
+  }
   /** Ends every movement of the rig's own, exactly where it is. */
   const stop = () => {
     flight.current = null
@@ -140,6 +151,7 @@ export default function CameraRig() {
     if (view.id !== 'plan') before.current = null
     const goal = back ?? resolve(view.id)
     if (!goal) return
+    sync()
     stop()
     give('rig')
     const place = view.id.startsWith('route:') ? 0 : tourPlace(view.id)
@@ -150,7 +162,7 @@ export default function CameraRig() {
     const target = back ? back.target : new THREE.Vector3(...goal.target)
     const position = back ? back.position : new THREE.Vector3(...goal.position)
     if (goal.aside && size.height > size.width) target.x -= goal.aside
-    if (!back) stepBack(position, target, size, view.id.startsWith('stop:') || view.id.startsWith('route:') ? goal.room ?? ROOM : 1.9)
+    if (!back) stepBack(position, target, size, /^(stop|route|at):/.test(view.id) ? goal.room ?? ROOM : 1.9)
     if (view.at === 0 || reducedMotion()) {
       camera.position.copy(position)
       controls.current.target.copy(target)
@@ -166,6 +178,7 @@ export default function CameraRig() {
   useEffect(() => {
     const app = gl.domElement.closest('.app')
     const travel = (pixels, always) => {
+      sync()
       const t = tour.current
       const track = trackFor(getState())
       if (!t.on && pixels) t.now = t.goal = track.leaving(t.now, pixels)
@@ -183,7 +196,7 @@ export default function CameraRig() {
         give('rig')
         if (getState().view.id !== 'tour') setState((s) => ({ view: { id: 'tour', at: s.view.at + 1 } }))
       }
-      if (goal !== t.goal && getState().selected === 'my-house') setState({ selected: null }) // the house's card stays at the house
+      if (goal !== t.goal && hasCard(getState().selected)) setState({ selected: null }) // a house's card stays at the house
       t.goal = goal
     }
     /** The visitor takes the wheel: the film stops. */
@@ -328,7 +341,7 @@ export default function CameraRig() {
   // Coming back from exploring eases onto the tour at once, without waiting for a scroll.
   const lastMode = useRef(mode)
   useEffect(() => {
-    if (lastMode.current === 'explore' && mode === 'tour' && !getState().route) travelOn.current?.(0, true)
+    if (lastMode.current === 'explore' && mode === 'tour' && !flight.current) travelOn.current?.(0, true)
     if (mode === 'explore' && lastMode.current !== 'explore' && !flight.current) stop()
     lastMode.current = mode
   }, [mode])
@@ -342,13 +355,14 @@ export default function CameraRig() {
     const { id } = getState().view
     if (owner.current !== 'rig' || flight.current || tour.current.on) return
     if (id === 'tour') travelOn.current(0, true)
-    else if (id === 'overview' || id.startsWith('stop:')) setState((s) => ({ view: { id, at: s.view.at + 1 } }))
+    else if (id === 'overview' || /^(stop|at):/.test(id)) setState((s) => ({ view: { id, at: s.view.at + 1 } }))
   }, [upright])
 
   // Runs before OrbitControls and before everything that reads the camera, so labels, light and picture agree in every frame.
   useFrame((_, delta) => {
     const c = controls.current
     if (!c) return
+    sync()
     // One slow frame must not become one big step: clamp it, and spread what is left over the next few.
     beat.current += (Math.min(delta, 1 / 15) - beat.current) * 0.12
     const step = beat.current
@@ -426,6 +440,14 @@ export default function CameraRig() {
       }
     }
     if (at !== getState().atStop) setState({ atStop: at })
+    // On another tour: the place it is standing at. It lets go when the visitor wanders off or the tour moves on.
+    let place = null
+    if (route && !f && t.blend === 1 && /^(tour$|angled$|route:|at:)/.test(shown.id)) {
+      const spot = track.stops[track.standingAt(t.now)]
+      const strayed = spot && owner.current === 'visitor' && c.target.distanceTo(pose.target.set(...spot.target)) > 45
+      if (spot && !strayed) place = spot.landmark ?? null
+    }
+    if (place !== getState().atPlace) setState({ atPlace: place })
     const near = track.stopNear(t.now)
     if (t.on && near !== getState().tourStop) setState({ tourStop: near })
     hud.travelling = Boolean(f) || (t.on && (t.blend < 1 || track.standingAt(t.now) === null))
