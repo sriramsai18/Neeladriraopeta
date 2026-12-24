@@ -9,7 +9,7 @@ import { BUILDINGS } from './buildings.js'
 import { CanalName, HouseSigns } from './Signs.jsx'
 import MedicalCross from '../ui/MedicalCross.jsx'
 
-export const CATEGORY_COLOR = { temple: '#c3123f', civic: '#23306b', school: '#2f7d4f', water: '#1c7c94', festival: '#c77700', home: '#7a2d8c' }
+export const CATEGORY_COLOR = { temple: '#c3123f', civic: '#23306b', school: '#2f7d4f', water: '#1c7c94', festival: '#c77700', home: '#7a2d8c', friend: '#b8361c' }
 const PIN_HEIGHT = { temple: 13, office: 9.5, hall: 8.5, school: 7, statue: 6.5, bhageeratha: 8.4, home: 10.4, ghat: 5 }
 
 const MAIN = new Set([...TOUR.map((t) => t.landmark), 'shivalayam'])
@@ -20,7 +20,7 @@ function Pin({ landmark, geometry, position }) {
   const spin = useRef()
   const [hover, setHover] = useState(false)
   const selected = useStore((s) => s.selected === landmark.id)
-  const height = PIN_HEIGHT[landmark.model] ? PIN_HEIGHT[landmark.model] * (landmark.scale ?? 1) : 8
+  const height = landmark.house ? landmark.house.storeys * 3.3 + 4 : PIN_HEIGHT[landmark.model] ? PIN_HEIGHT[landmark.model] * (landmark.scale ?? 1) : 8
   useFrame(({ camera, clock, size }) => {
     const d = Math.hypot(camera.position.x - position[0], camera.position.y - height, camera.position.z - position[1])
     // Near the ground only close labels show, so they never pile up on the horizon. From high up all of them do,
