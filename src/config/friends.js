@@ -12,7 +12,7 @@ export const FRIENDS = [
   { ...home, name: 'KV MALLESWARA RAO HOUSE (MY HOUSE)', route: undefined, via: undefined, path: [[590, 40, 118], [500, 88, 120], [370, 118, 95], [220, 112, 50], [100, 80, 0], [36, 42, -36]] },
   { name: 'SAI GANESH HOUSE', landmark: 'sai-ganesh-house', room: 1.6, position: [6, 15, 104], target: [27, 3.5, 79], path: [[7, 21, -42], [9, 16, 0], [10, 14, 45], [7, 14.5, 84]] },
   { name: 'SURYA HOUSE', landmark: 'surya-house', room: 1.6, position: [-130, 14, 126], target: [-153, 3.5, 107], path: [[-4, 20, 114], [-50, 21, 120], [-100, 19, 124]] },
-  { name: 'NAGA SAI  HOUSE', landmark: 'nakka-sai-house', room: 1.6, position: [-88, 16, 230], target: [-112, 2.5, 252.5], path: [[-120, 21, 152], [-104, 21, 190]] },
+  { name: 'DURGA SAI  HOUSE', landmark: 'durga-sai-house', room: 1.6, position: [-88, 16, 230], target: [-112, 2.5, 252.5], path: [[-120, 21, 152], [-104, 21, 190]] },
 ]
 
 // What stands around the friends' houses, read from the same two maps.
