@@ -41,7 +41,7 @@ export default function Ambience() {
     wait.current -= dt
     if (wait.current > 0 || !controls) return
     wait.current = 0.1
-    const { entered, muted, light, mode, view, atStop, route } = getState()
+    const { entered, muted, light, mode, view, atStop, atPlace, route } = getState()
     if (!entered || muted || hud.travelling) return setSounds({})
 
     ahead.copy(controls.target).sub(camera.position).normalize()
@@ -60,7 +60,7 @@ export default function Ambience() {
     if (celebrating) return setSounds({ crackers: 0.85, fire: 0.6 })
 
     const morning = light === 'day'
-    const place = morning ? `${view.id}:${atStop}` : null
+    const place = morning ? `${view.id}:${atStop}:${atPlace}` : null
     if (place !== birds.current.place) birds.current = { place, until: clock.elapsedTime + BIRDSONG }
     const fire = Math.min(...fires.map(seen))
     setSounds({
